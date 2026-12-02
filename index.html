@@ -634,7 +634,8 @@ const A_={
   sample:()=>{for(let i=1;i<=30;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d),r={s:0,g:0,h:Array.from({length:24},()=>[0,0]),b:{left:0,right:0,fwd:0,back:0}};
     if(d.getDay()%6===0&&Math.random()<.5)continue;const q=.5+Math.random()*.4;
     for(let h=8;h<=20;h++){if(h===12||Math.random()<.2)continue;const s=Math.round((25+Math.random()*30)*60),g=Math.round(s*clamp(q+(Math.random()-.5)*.3,.1,1));r.h[h]=[s,g];r.s+=s;r.g+=g}
-    const bad=r.s-r.g;r.b={left:Math.round(bad*.3),right:Math.round(bad*.15),fwd:Math.round(bad*.4),back:Math.round(bad*.15)};H[k]=r}
+    r.p=r.h.map(([s,g])=>{const bd=s-g,w=[.3,.15,.4,.15].map(x=>x*(.4+Math.random()*1.2)),ws=w.reduce((a,c)=>a+c,0),o=[g,...w.map(x=>Math.round(bd*x/ws))];o[1]+=bd-o.slice(1).reduce((a,c)=>a+c,0);return o});
+    r.b={left:0,right:0,fwd:0,back:0};r.p.forEach(o=>{r.b.left+=o[1];r.b.right+=o[2];r.b.fwd+=o[3];r.b.back+=o[4]});H[k]=r}
     saveH();toast(t('sampleOk'))},
   clear:()=>modal(`<h3>${t('clear')}</h3><p class="sub">${t('clearQ')}</p><button class="pbtn danger" data-act="doclear">${t('confirm')}</button><button class="link" data-act="close">${t('cancel')}</button>`),
   doclear:()=>{H={};saveH();closeM();toast(t('cleared'))}
