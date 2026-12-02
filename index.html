@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3b82f6">
+<title>Smart Cushion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical-friendly companion app for a smart microclimate cushion
+   IDEA: a shipped mobile app, following the user's 8-screen design
+   PICTURE: live pressure heatmap, posture figure and sitting timer
+   COLOUR and TYPE: white phone, soft blue cards, #3b82f6 primary; Prompt (Thai + Latin)
+   LAYOUT: single phone column, max 430px, centered on larger screens */
+:root{color-scheme:light dark;--bg:light-dark(#e6edf8,#070d1a);--ph:light-dark(#fff,#0e1729);--card:light-dark(#eaf2fe,#15233d);--line:light-dark(#d3e2fb,#263a5e);--ink:light-dark(#1d2b4f,#e7eefc);--sub:light-dark(#66758f,#9aa9c8);--pri:#3b82f6;--prid:#2563eb;--ok:#1f9d64;--bad:#e5484d;--warn:#f59e0b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Prompt,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+#app{max-width:430px;margin:0 auto;min-height:100dvh;background:var(--ph)}
+@media(min-width:520px){body{padding:24px 0}#app{min-height:calc(100dvh - 48px);border-radius:28px;box-shadow:0 24px 60px -24px rgba(30,60,120,.4);overflow:hidden}}
+.scr{padding:18px 20px 32px;display:flex;flex-direction:column;gap:14px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.scr{animation:none}}
+:focus-visible{outline:2.5px solid var(--pri);outline-offset:2px}
+.hdr{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:48px;border-bottom:1.5px solid var(--line);padding:0 44px 8px}
+.hdr h1{font-size:17px;font-weight:500;margin:0;text-align:center}
+.hdr p{margin:0;font-size:13px;color:var(--sub)}
+.hdr .back{position:absolute;left:-8px;top:0}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:12px;display:grid;place-items:center;color:var(--pri);flex:none}
+.ib:hover{background:var(--card)}
+.card{background:var(--card);border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.card h2{font-size:15px;font-weight:500;margin:0 0 6px}
+.sub{color:var(--sub);font-size:13px;margin:0}
+.brand{font-size:27px;font-weight:400;letter-spacing:2px;margin:0}
+.tag{margin:0;color:var(--sub);font-size:13px}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:999px;background:var(--pri);color:#fff;font-size:16px;font-weight:500;position:relative;padding:0 56px;box-shadow:0 10px 20px -10px rgba(37,99,235,.8);margin-top:4px}
+.big:hover{background:var(--prid)}
+.big .bi{position:absolute;left:10px;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--pri);display:grid;place-items:center}
+.pbtn{width:100%;min-height:48px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-size:16px;font-weight:500}
+.pbtn:hover{background:var(--prid)}
+.pbtn.ghost{background:none;color:var(--pri);border:1.5px solid var(--pri)}
+.pbtn.danger{background:var(--bad)}
+.sbtn{min-height:40px;border:0;border-radius:999px;background:var(--pri);color:#fff;padding:0 18px;font-size:14px;font-weight:500}
+.sbtn.ghost{background:none;border:1.5px solid var(--pri);color:var(--pri)}
+.link{background:none;border:0;color:var(--pri);padding:8px 4px;font-size:14px;min-height:40px}
+.center{text-align:center}
+/* forms */
+form{display:flex;flex-direction:column;gap:12px}
+.fl{font-size:14px;font-weight:500;margin-bottom:-6px}
+.inp{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:0 4px 0 12px;background:var(--ph);color:var(--sub)}
+.inp:focus-within{border-color:var(--pri)}
+.inp input{flex:1;border:0;outline:0;background:none;font-size:16px;min-height:46px;color:var(--ink)}
+.eye{width:40px;height:40px;border:0;background:none;color:var(--pri);display:grid;place-items:center;border-radius:8px}
+.err{color:var(--bad);font-size:13px;min-height:19px;margin:0}
+/* login */
+.login{padding-top:48px;gap:12px}
+.logo{width:96px;height:96px;margin:0 auto 6px;border-radius:22px;background:var(--card);display:grid;place-items:center;color:var(--pri)}
+.login h2{font-size:18px;font-weight:500;margin:22px 0 0}
+.alt{margin:4px 0 0;text-align:center;color:var(--sub);font-size:14px}
+/* home */
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding-top:6px}
+.top .brand{font-size:24px}
+.stat{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center}
+.stat .cl{font-size:13px;font-weight:500;margin:0 0 6px}
+.stat .st{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.stat .st svg{color:var(--pri)}
+.stat .sub{margin:4px 0 12px}
+.feat{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;min-height:76px;color:var(--ink)}
+.feat:hover,.mini:hover{border-color:var(--pri)}
+.feat .fi{color:var(--pri);flex:none;width:40px;display:grid;place-items:center}
+.feat b{display:block;font-weight:500;font-size:16px}
+.feat span{color:var(--sub);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:56px;color:var(--ink);font-weight:500;text-align:left;font-size:14px}
+.mini svg{color:var(--pri);flex:none}
+/* monitoring */
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;background:var(--sub);flex:none}
+.dot.ok{background:var(--ok)}.dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
+.ln{display:flex;align-items:center;gap:8px;margin:0;font-size:14px}
+.post{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:12px}
+.post svg{width:96px;height:96px}
+.post b{display:block;font-size:17px;font-weight:500}
+#torso{transition:transform .5s ease;transform-origin:44px 62px}
+@media(prefers-reduced-motion:reduce){#torso{transition:none}}
+.dur{display:flex;align-items:center;justify-content:center;gap:18px;padding:6px 0}
+.dur svg{color:var(--pri)}
+.dur .t{font-size:clamp(30px,9vw,38px);font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:1px;line-height:1.1}
+.mdots{display:flex;align-items:center;justify-content:center;gap:16px;cursor:pointer;background:none;border:0;width:100%;padding:6px 0}
+.dg{display:grid;grid-template-columns:repeat(8,12px);gap:4px}
+.dg i{width:12px;height:12px;border-radius:50%;background:#dbe7fb;transition:background .4s}
+.dleg{display:flex;flex-direction:column;gap:6px;border-left:1.5px solid var(--line);padding-left:14px}
+.dleg i{width:10px;height:10px;border-radius:50%;display:block}
+.chip{font-size:12.5px;background:var(--ph);color:var(--pri);border-radius:99px;padding:2px 10px;border:1px solid var(--line)}
+/* pressure map */
+.fig{position:relative;height:250px}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hm{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:10px;align-items:stretch}
+.lg{display:flex;gap:6px;align-items:stretch;font-size:11.5px;color:var(--sub)}
+.lg .gb{width:12px;border-radius:6px;background:linear-gradient(#d7191c,#fdae61,#ffffbf,#abd9e9,#2c7bb6)}
+.lg div:last-child{display:flex;flex-direction:column;justify-content:space-between}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big-n{font-size:26px;font-weight:500;margin:2px 0 0;font-variant-numeric:tabular-nums}
+.bal{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
+.bal i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .5s}
+/* heat */
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.temp{font-size:clamp(30px,9vw,38px);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
+.setr{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:8px}
+.rb{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--pri);background:var(--ph);color:var(--pri);display:grid;place-items:center}
+.rb:disabled{opacity:.4;cursor:not-allowed}
+.setr .temp{min-width:120px;text-align:center}
+/* analytics */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stats .card{display:flex;flex-direction:column;gap:2px}
+.stats svg{color:var(--pri)}
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dnav b{font-weight:500}
+.leg{display:flex;gap:14px;font-size:12.5px;color:var(--sub);flex-wrap:wrap}
+.leg span{display:flex;align-items:center;gap:6px}.leg i{width:14px;height:4px;border-radius:2px;display:block}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs button{min-height:44px;border-radius:10px;border:1.5px solid var(--pri);background:var(--ph);color:var(--pri);font-weight:500}
+.tabs .on{background:var(--pri);color:#fff}
+.bars{display:flex;align-items:flex-end;gap:6px;height:170px;margin-top:6px}
+.bars.m{gap:2px}
+.bc{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.bc i{display:block;width:100%;max-width:28px;background:var(--pri);border-radius:5px 5px 2px 2px;min-height:2px;transition:height .4s}
+.bc i.z{background:var(--line)}
+.bc span{font-size:11.5px;color:var(--sub);height:16px;white-space:nowrap}
+.pb{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.pr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:14px}
+.pr>i{width:12px;height:12px;border-radius:50%;display:block}
+.pr b{font-weight:500;font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+.pr .pt{grid-column:2/4;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.pr .pt i{display:block;height:100%;border-radius:99px}
+.tl{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:2px;margin-top:6px}
+.tl i{height:26px;border-radius:3px;background:var(--line);display:block}
+.tlx{display:flex;justify-content:space-between;font-size:11px;color:var(--sub);margin-top:4px}
+.sb{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--line);margin:6px 0 10px}
+.sb i{display:block;height:100%}
+.ins{font-size:14px;margin:0;display:flex;flex-direction:column;gap:4px}
+/* settings */
+.grp{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grp h2{background:var(--card);margin:0;padding:9px 14px;font-size:15px;font-weight:500;border-bottom:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 14px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;min-height:58px;color:var(--ink)}
+button.row:hover{background:var(--card)}
+.row:last-child{border-bottom:0}
+.row>svg:first-child{color:var(--pri);flex:none}
+.row .rt{flex:1}
+.row b{display:block;font-weight:500;font-size:14px}
+.row small{color:var(--sub);font-size:12.5px;display:block;line-height:1.35}
+.row .chev{color:var(--sub);flex:none}
+.tg{width:48px;height:28px;border-radius:99px;background:#c3d1ea;border:0;position:relative;flex:none}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.tg[aria-pressed=true]{background:var(--pri)}.tg[aria-pressed=true]::after{left:23px}
+.seg{display:inline-flex;border:1.5px solid var(--pri);border-radius:9px;overflow:hidden;flex:none}
+.seg button{border:0;background:none;min-width:44px;min-height:36px;color:var(--pri);font-weight:500}
+.seg .on{background:var(--pri);color:#fff}
+.acc{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.av{width:48px;height:48px;border-radius:50%;background:var(--card);color:var(--pri);display:grid;place-items:center;font-weight:600;font-size:18px;flex:none}
+.acc b{display:block;font-weight:500}.acc small{color:var(--sub)}
+.foot{text-align:center;color:var(--sub);font-size:12.5px;margin-top:10px}
+/* modal + toast */
+#modal{position:fixed;inset:0;display:none;z-index:50}
+#modal.on{display:flex;align-items:flex-end;justify-content:center}
+.mb{position:absolute;inset:0;background:rgba(8,16,34,.5)}
+.md{position:relative;width:min(430px,100%);background:var(--ph);border-radius:20px 20px 0 0;padding:20px 20px 28px;display:flex;flex-direction:column;gap:12px;max-height:90dvh;overflow:auto;animation:up .2s ease}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(min-width:520px){#modal.on{align-items:center}.md{border-radius:20px}}
+.md h3{margin:0;font-size:18px;font-weight:500}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--card);padding:12px 14px;min-height:64px;color:var(--ink)}
+.opt:hover{border-color:var(--pri)}.opt svg{color:var(--pri);flex:none}
+.opt b{display:block;font-weight:500}.opt small{color:var(--sub);font-size:13px}
+.kvl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin:0}
+.kvl dt{color:var(--sub)}.kvl dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1d2b4f;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:min(400px,90vw);z-index:60;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div id="app" aria-live="polite"></div>
+<div id="modal"></div>
+<div id="toast" role="status"></div>
+<script>
+{
+/* ================= Utilities ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={get(k,d){try{const v=localStorage.getItem('sc_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sc_'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('sc_'+k)}catch(e){}}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+
+/* ================= i18n ================= */
+const T={th:{
+tagLogin:'สบายกว่า ฉลาดกว่า',tagHome:'ความสบายและสุขภาพของคุณ',welcome:'ยินดีต้อนรับกลับมา',pleaseLogin:'กรุณาเข้าสู่ระบบเพื่อใช้งานต่อ',email:'อีเมล',emailPh:'กรอกอีเมลของคุณ',pw:'รหัสผ่าน',pwPh:'กรอกรหัสผ่าน',forgot:'ลืมรหัสผ่าน?',login:'เข้าสู่ระบบ',noAcc:'ยังไม่มีบัญชี?',signup:'สมัครสมาชิก',haveAcc:'มีบัญชีแล้ว?',createAcc:'สร้างบัญชี',createSub:'สมัครเพื่อเริ่มติดตามการนั่งของคุณ',name:'ชื่อ',namePh:'ชื่อที่ต้องการแสดง',pw2:'ยืนยันรหัสผ่าน',pw2Ph:'กรอกรหัสผ่านอีกครั้ง',
+eEmail:'รูปแบบอีเมลไม่ถูกต้อง',ePw:'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',eMatch:'รหัสผ่านไม่ตรงกัน',eExists:'อีเมลนี้มีบัญชีอยู่แล้ว',eCred:'อีเมลหรือรหัสผ่านไม่ถูกต้อง',eName:'กรุณากรอกชื่อ',
+cStatus:'สถานะเบาะ',notConn:'ยังไม่ได้เชื่อมต่อ',connDesc:'เชื่อมต่อเบาะอัจฉริยะเพื่อเริ่มตรวจวัด',connect:'เชื่อมต่ออุปกรณ์',disconnect:'ยกเลิกการเชื่อมต่อ',connected:'เชื่อมต่อแล้ว',demoTag:'โหมดจำลอง',
+fPosture:'ตรวจจับท่านั่ง',fPostureD:'ติดตามท่านั่งของคุณแบบเรียลไทม์',fPress:'แผนที่แรงกด',fPressD:'ดูการกระจายแรงกดบนเบาะ',fHeat:'ควบคุมความร้อน',fHeatD:'ดูและปรับอุณหภูมิเบาะ',fDaily:'สรุปรายวัน',fUsage:'สรุปการใช้งาน',startMon:'เริ่มตรวจจับ',stopMon:'หยุดตรวจจับ',
+monitoring:'การตรวจจับ',monStatus:'สถานะการตรวจจับ',sReady:'พร้อมตรวจจับ',sReadyD:'กดเริ่มตรวจจับเพื่อบันทึกการนั่งของคุณ',sActive:'กำลังตรวจจับ',sActiveD:'กำลังบันทึกการนั่งของคุณ',sNoDev:'ยังไม่ได้เชื่อมต่อเบาะ',sNoDevD:'เชื่อมต่อเบาะก่อนเริ่มตรวจจับ',
+postStatus:'ท่านั่ง',p_good:'ท่านั่งดี',p_left:'เอนไปทางซ้าย',p_right:'เอนไปทางขวา',p_fwd:'โน้มตัวไปข้างหน้า',p_back:'นั่งไถลหลัง',p_none:'ไม่มีคนนั่ง',p_na:'--',
+d_good:'รักษาท่านี้ไว้นะ',d_left:'กระจายน้ำหนักไปฝั่งขวาเล็กน้อย',d_right:'กระจายน้ำหนักไปฝั่งซ้ายเล็กน้อย',d_fwd:'นั่งให้หลังพิงพนัก',d_back:'ขยับสะโพกไปชิดพนักพิง',d_none:'ยังไม่พบแรงกดบนเบาะ',d_na:'เชื่อมต่อเบาะเพื่อดูท่านั่ง',
+sitDur:'ระยะเวลานั่ง',sitToday:'เวลานั่งรวมวันนี้',pDist:'การกระจายแรงกด',viewMap:'แตะเพื่อดูแผนที่เต็ม',
+high:'สูง',low:'ต่ำ',left:'ฝั่งซ้าย',right:'ฝั่งขวา',pLevel:'สัดส่วนแรงกด',pIns:'ข้อแนะนำแรงกด',pInsNone:'ข้อมูลแรงกดจะแสดงเมื่อเชื่อมต่อเบาะ',backMon:'กลับไปหน้าตรวจจับ',
+i_bal:'น้ำหนักกระจายสองฝั่งสมดุลดี',i_left:'น้ำหนักลงฝั่งซ้ายมากกว่าฝั่งขวา {x}%',i_right:'น้ำหนักลงฝั่งขวามากกว่าฝั่งซ้าย {x}%',i_peak:'พบจุดกดทับสูง ควรขยับเปลี่ยนท่าทุก 30 นาทีเพื่อลดแรงกดสะสม',i_fwd:'แรงกดอยู่ช่วงต้นขามาก ลองนั่งลึกเข้าไปในเบาะ',i_back:'แรงกดอยู่ที่ก้นกบมาก ลองนั่งตัวตรง',i_none:'ยังไม่มีคนนั่งบนเบาะ',
+cTemp:'อุณหภูมิเบาะ',curTemp:'อุณหภูมิปัจจุบัน',hum:'ความชื้นผิวสัมผัส',heatSt:'สถานะการทำความร้อน',heatOn:'กำลังทำความร้อน',heatOff:'ปิดการทำความร้อน',heatConn:'เชื่อมต่อเบาะเพื่อดูสถานะอุปกรณ์',heatTo:'อุ่นเบาะไปที่ {x}',heatIdle:'พร้อมใช้งาน',tSet:'ตั้งอุณหภูมิ',turnOn:'เปิดการทำความร้อน',turnOff:'ปิดการทำความร้อน',heatSafe:'ปรับได้ 25–40°C ตัวเบาะตัดไฟเองเมื่อเกิน 42°C หรือไม่มีคนนั่ง 5 นาที',needConn:'กรุณาเชื่อมต่อเบาะก่อน',humHi:'ความชื้นสูง ควรลุกให้เบาะระบายอากาศ',
+dailySub:'สรุปการนั่งประจำวันของคุณ',goodPost:'ท่านั่งดี',postSum:'สรุปท่านั่งรายชั่วโมง',lg1:'นาทีที่นั่ง',lg2:'นาทีที่นั่งท่าดี',dIns:'ข้อสรุปประจำวัน',postBreak:'วันนี้นั่งท่าไหนบ้าง',postTl:'ท่านั่งเด่นในแต่ละชั่วโมง',postShare:'สัดส่วนท่านั่ง',noPost:'ยังไม่มีข้อมูลท่านั่ง เริ่มตรวจสอบเพื่อบันทึก',u_worst:'ท่าที่ควรปรับมากที่สุด: {x}',dInsNone:'ข้อสรุปการนั่งประจำวันจะแสดงที่นี่',backHome:'กลับหน้าหลัก',today:'วันนี้',
+di_great:'ยอดเยี่ยม! นั่งท่าดี {p}% ของเวลาทั้งหมด',di_ok:'นั่งท่าดี {p}% ยังปรับได้อีกนิด',di_low:'นั่งท่าดีเพียง {p}% ลองเปิดการแจ้งเตือนท่านั่ง',di_most:'ท่าที่ควรระวัง: {x}',di_long:'นั่งรวมเกิน 8 ชั่วโมง ควรลุกยืดเส้นบ่อยขึ้น',
+usageSub:'กิจกรรมการนั่งของคุณ',weekly:'รายสัปดาห์',monthly:'รายเดือน',totSit:'เวลานั่งรวม',sitAct:'กิจกรรมการนั่ง',uIns:'ข้อสรุปการใช้งาน',uInsNone:'สรุปพฤติกรรมการนั่งจะแสดงที่นี่',u_avg:'เฉลี่ย {x} ต่อวันที่ใช้งาน',u_best:'นั่งมากที่สุด: {x}',u_good:'ท่านั่งดีเฉลี่ย {x}%',
+settings:'บัญชีและการตั้งค่า',myAcc:'บัญชีของฉัน',editProf:'แก้ไขโปรไฟล์',prefs:'การตั้งค่า',notif:'การแจ้งเตือน',notifD:'แจ้งเตือนท่านั่งและเวลาพัก',unit:'หน่วยอุณหภูมิ',unitD:'แสดงเป็น °C หรือ °F',lang:'ภาษา',langD:'เลือกภาษาที่ต้องการ',langName:'ไทย',devSec:'อุปกรณ์และความปลอดภัย',connCush:'เบาะที่เชื่อมต่อ',connCushD:'จัดการอุปกรณ์ที่เชื่อมต่อ',chPw:'เปลี่ยนรหัสผ่าน',chPwD:'อัปเดตรหัสผ่านบัญชี',logout:'ออกจากระบบ',logoutD:'ออกจากบัญชีของคุณ',dataH:'ข้อมูล',export:'ส่งออกข้อมูล',exportD:'บันทึกประวัติการนั่งเป็นไฟล์ JSON',sample:'ใส่ข้อมูลตัวอย่าง',sampleD:'สร้างประวัติ 30 วันเพื่อทดลองดูกราฟ',clear:'ล้างประวัติการนั่ง',clearD:'ลบประวัติทั้งหมดของบัญชีนี้',
+save:'บันทึก',cancel:'ยกเลิก',close:'ปิด',saved:'บันทึกแล้ว',curPw:'รหัสผ่านปัจจุบัน',newPw:'รหัสผ่านใหม่',pwChanged:'เปลี่ยนรหัสผ่านแล้ว',ePwCur:'รหัสผ่านปัจจุบันไม่ถูกต้อง',
+cTitle:'เชื่อมต่อเบาะ',cDesc:'เลือกวิธีเชื่อมต่อ',cBle:'Bluetooth (BLE)',cBleD:'เชื่อมต่อเบาะจริงที่ใช้เฟิร์มแวร์ Smart Cushion',cDemo:'โหมดจำลอง',cDemoD:'ทดลองทุกฟีเจอร์ด้วยข้อมูลจำลอง',
+noBle:'เบราว์เซอร์นี้ไม่รองรับ Web Bluetooth ใช้ Chrome บน Android หรือคอมพิวเตอร์',bleBlocked:'หน้านี้ไม่อนุญาตให้ใช้ Bluetooth ให้เปิดแอปจากลิงก์ HTTPS ของคุณเองโดยตรง',bleFail:'เชื่อมต่อไม่สำเร็จ',connOk:'เชื่อมต่อ {x} แล้ว',disc:'ยกเลิกการเชื่อมต่อแล้ว',lost:'การเชื่อมต่อกับเบาะขาดหาย',
+alPosture:'ปรับท่านั่งหน่อยนะ: {x}',alBreak:'นั่งต่อเนื่องมา 50 นาทีแล้ว ลุกยืดเส้นสักครู่',
+forgotT:'ลืมรหัสผ่าน',forgotD:'บัญชีเก็บไว้ในเครื่องนี้เท่านั้น จึงส่งอีเมลรีเซ็ตไม่ได้ คุณลบบัญชีของอีเมลนี้ (รวมประวัติ) แล้วสมัครใหม่ได้',delAcc:'ลบบัญชีนี้',accDel:'ลบบัญชีแล้ว',noAccE:'ไม่พบบัญชีของอีเมลนี้',
+clearQ:'ต้องการลบประวัติการนั่งทั้งหมดหรือไม่? กู้คืนไม่ได้',confirm:'ยืนยัน',cleared:'ลบประวัติแล้ว',sampleOk:'สร้างข้อมูลตัวอย่างแล้ว',copied:'คัดลอกข้อมูลไปที่คลิปบอร์ดแล้ว',exported:'ดาวน์โหลดไฟล์แล้ว',
+devName:'ชื่ออุปกรณ์',devMode:'การเชื่อมต่อ',battery:'อุณหภูมิ / ความชื้น',none:'ไม่มีอุปกรณ์',back:'ย้อนกลับ',hm:'{h} ชม. {m} น.',hShort:'ชม.',
+days:['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],loc:'th-TH'},
+en:{
+tagLogin:'Your comfort, smarter.',tagHome:'Your comfort, your health.',welcome:'Welcome Back',pleaseLogin:'Please login to continue.',email:'Email Address',emailPh:'Enter your email',pw:'Password',pwPh:'Enter your password',forgot:'Forgot Password?',login:'Log In',noAcc:"Don't have an account?",signup:'Sign Up',haveAcc:'Already have an account?',createAcc:'Create Account',createSub:'Sign up to start tracking your sitting.',name:'Name',namePh:'Your display name',pw2:'Confirm Password',pw2Ph:'Re-enter your password',
+eEmail:'Invalid email address',ePw:'Password must be at least 6 characters',eMatch:'Passwords do not match',eExists:'An account with this email already exists',eCred:'Incorrect email or password',eName:'Please enter your name',
+cStatus:'Cushion Status',notConn:'Device not connected',connDesc:'Connect your smart cushion to begin monitoring.',connect:'Connect Device',disconnect:'Disconnect',connected:'Connected',demoTag:'Demo mode',
+fPosture:'Posture Monitoring',fPostureD:'Track your sitting posture in real-time.',fPress:'Pressure Map',fPressD:'Visualize pressure distribution.',fHeat:'Heat Control',fHeatD:'Monitor and adjust cushion temperature.',fDaily:'Daily Analytics',fUsage:'Usage Summary',startMon:'Start Monitoring',stopMon:'Stop Monitoring',
+monitoring:'Monitoring',monStatus:'Monitoring Status',sReady:'Ready to monitor',sReadyD:'Start monitoring to track your sitting session.',sActive:'Monitoring',sActiveD:'Recording your sitting session.',sNoDev:'Cushion not connected',sNoDevD:'Connect your cushion before monitoring.',
+postStatus:'Posture Status',p_good:'Good Posture',p_left:'Leaning left',p_right:'Leaning right',p_fwd:'Leaning forward',p_back:'Slouching',p_none:'Not seated',p_na:'--',
+d_good:'Keep it up!',d_left:'Shift a little weight to the right.',d_right:'Shift a little weight to the left.',d_fwd:'Sit back against the backrest.',d_back:'Move your hips back to the backrest.',d_none:'No pressure detected.',d_na:'Connect your cushion to see posture.',
+sitDur:'Sitting Duration',sitToday:'Time spent sitting today',pDist:'Pressure Distribution',viewMap:'Tap to open full map',
+high:'High',low:'Low',left:'Left Side',right:'Right Side',pLevel:'Pressure share',pIns:'Pressure Insight',pInsNone:'Pressure data will appear when the cushion is connected.',backMon:'Back to Monitoring',
+i_bal:'Weight is well balanced between both sides.',i_left:'Left side carries {x}% more weight than the right.',i_right:'Right side carries {x}% more weight than the left.',i_peak:'High pressure point detected. Shift position every 30 minutes.',i_fwd:'Pressure is mostly under the thighs. Sit deeper in the cushion.',i_back:'Pressure is concentrated at the tailbone. Try sitting upright.',i_none:'Nobody is sitting on the cushion.',
+cTemp:'Cushion Temperature',curTemp:'Current temperature',hum:'Surface humidity',heatSt:'Heating Status',heatOn:'Heating is on',heatOff:'Heating is off',heatConn:'Connect your cushion to view device status.',heatTo:'Warming to {x}',heatIdle:'Ready',tSet:'Temperature Setting',turnOn:'Turn Heating On',turnOff:'Turn Heating Off',heatSafe:'Range 25–40°C. The cushion cuts power above 42°C or after 5 min unoccupied.',needConn:'Please connect your cushion first',humHi:'High humidity, stand up to let the cushion breathe.',
+dailySub:'Your daily sitting summary',goodPost:'Good Posture',postSum:'Posture Summary by hour',lg1:'Minutes seated',lg2:'Minutes in good posture',dIns:'Daily Insight',postBreak:'Your postures this day',postTl:'Main posture by hour',postShare:'Posture share',noPost:'No posture data yet. Start monitoring to record it.',u_worst:'Posture to work on most: {x}',dInsNone:'Your daily sitting insight will appear here.',backHome:'Back to Home',today:'Today',
+di_great:'Great! Good posture {p}% of the time.',di_ok:'Good posture {p}% of the time, room to improve.',di_low:'Good posture only {p}%. Try turning on posture alerts.',di_most:'Watch out for: {x}',di_long:'Over 8 hours seated. Take more breaks.',
+usageSub:'Your sitting activity',weekly:'Weekly',monthly:'Monthly',totSit:'Total Sitting Time',sitAct:'Sitting Activity',uIns:'Usage Insight',uInsNone:'A summary of your sitting habits will appear here.',u_avg:'Average {x} per active day',u_best:'Longest day: {x}',u_good:'Average good posture {x}%',
+settings:'Account & Setting',myAcc:'My Account',editProf:'Edit Profile',prefs:'Preferences',notif:'Notifications',notifD:'Posture and break alerts',unit:'Temperature Unit',unitD:'Display temperature in °C or °F',lang:'Language',langD:'Choose your preferred language',langName:'English',devSec:'Device & Security',connCush:'Connected Cushion',connCushD:'Manage your connected device',chPw:'Change Password',chPwD:'Update your account password',logout:'Log out',logoutD:'Sign out from your account',dataH:'Data',export:'Export data',exportD:'Save sitting history as JSON',sample:'Load sample data',sampleD:'Create 30 days of history to try the charts',clear:'Clear sitting history',clearD:'Delete all history for this account',
+save:'Save',cancel:'Cancel',close:'Close',saved:'Saved',curPw:'Current password',newPw:'New password',pwChanged:'Password changed',ePwCur:'Current password is incorrect',
+cTitle:'Connect cushion',cDesc:'Choose how to connect',cBle:'Bluetooth (BLE)',cBleD:'Connect a real cushion running Smart Cushion firmware',cDemo:'Demo mode',cDemoD:'Try every feature with simulated data',
+noBle:'This browser has no Web Bluetooth. Use Chrome on Android or desktop.',bleBlocked:'Bluetooth is blocked on this page. Open the app from your own HTTPS link.',bleFail:'Connection failed',connOk:'Connected to {x}',disc:'Disconnected',lost:'Lost connection to the cushion',
+alPosture:'Adjust your posture: {x}',alBreak:'50 minutes seated. Time for a short stretch.',
+forgotT:'Forgot password',forgotD:'Accounts are stored on this device only, so a reset email cannot be sent. You can delete the account for this email (with its history) and sign up again.',delAcc:'Delete this account',accDel:'Account deleted',noAccE:'No account for this email',
+clearQ:'Delete all sitting history? This cannot be undone.',confirm:'Confirm',cleared:'History deleted',sampleOk:'Sample data created',copied:'Data copied to clipboard',exported:'File downloaded',
+devName:'Device name',devMode:'Connection',battery:'Temp / humidity',none:'No device',back:'Back',hm:'{h}h {m}m',hShort:'h',
+days:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],loc:'en-US'}};
+
+let set=Object.assign({notif:true,unit:'C',lang:'th'},S.get('settings',{}));
+const t=(k,v)=>{let s=(T[set.lang]||T.th)[k]??T.en[k]??k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+const saveSet=()=>S.set('settings',set);
+
+/* ================= Icons ================= */
+const ic=(p,w=24,sw=1.8)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const I={
+chair:'<path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/><path d="M3 11a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M6 18v2M18 18v2"/>',
+bt:'<path d="m7 7 10 10-5 5V2l5 5L7 17"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+back:'<path d="m15 18-6-6 6-6"/>',next:'<path d="m9 18 6-6-6-6"/>',
+sit:'<circle cx="10" cy="4" r="2"/><path d="M10 7v6h5l2 7"/><path d="M6 9v6a2 2 0 0 0 2 2h4"/>',
+therm:'<path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/><path d="M17 5h3M17 9h3"/>',
+play:'<path d="m10 8 6 4-6 4z" fill="currentColor"/>',stop:'<rect x="8.5" y="8.5" width="7" height="7" rx="1.5" fill="currentColor"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+home:'<path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+doc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',minus:'<path d="M5 12h14"/>',
+chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',bars:'<path d="M5 21V10M12 21V4M19 21v-7"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+data:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'};
+const gridIcon=`<svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">${[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${c*12+1}" y="${r*12+1}" width="10" height="10" rx="3" fill="${(r===1&&c===1)?'#1e40af':(r+c)%2?'#3b82f6':'#93b9f5'}"/>`).join('')).join('')}</svg>`;
+const cushionSvg=`<svg viewBox="0 0 120 90" width="112" height="84" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dbe8ff"/><stop offset="1" stop-color="#8fb4f7"/></linearGradient></defs><g stroke-linejoin="round"><path d="M14 40 58 58v10L14 50z" fill="#5b8def" stroke="#5b8def" stroke-width="6"/><path d="M58 58 106 38v10L58 68z" fill="#3f72dc" stroke="#3f72dc" stroke-width="6"/><path d="M14 40 62 22l44 16-48 20z" fill="url(#cg)" stroke="#bcd3fb" stroke-width="6"/></g>${[0,1,2].map(r=>[0,1,2].map(c=>`<circle cx="${44+c*13-r*9}" cy="${34+c*5+r*6}" r="2.3" fill="#5b8def" opacity=".55"/>`).join('')).join('')}<path d="M106 45c10 3 6 14 0 18s-2 12 8 12" fill="none" stroke="#5b8def" stroke-width="2.5" stroke-linecap="round"/><rect x="80" y="62" width="16" height="12" rx="3" fill="#fff" stroke="#5b8def" stroke-width="1.5"/><path d="M85 66v4M88 65v6M91 67v2" stroke="#3b82f6" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+/* ================= Auth ================= */
+let users=S.get('users',{}),user=null,H={};
+async function hashPw(p,salt){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+':'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=5381;for(const c of salt+':'+p)h=(h*33^c.charCodeAt(0))>>>0;return 'f'+h.toString(16)}}
+const newSalt=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
+const validEmail=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function startSession(email){user=email;S.set('session',email);H=S.get('hist_'+email,{});go('home')}
+const saveH=()=>{if(user)S.set('hist_'+user,H)};
+
+/* ================= Device state ================= */
+const SVC='6e7a0000-5c1e-4c7a-9b3f-1c2d3e4f5a6b',CH_P='6e7a0001-5c1e-4c7a-9b3f-1c2d3e4f5a6b',CH_E='6e7a0002-5c1e-4c7a-9b3f-1c2d3e4f5a6b',CH_C='6e7a0003-5c1e-4c7a-9b3f-1c2d3e4f5a6b';
+const dev={on:false,mode:null,name:'',bt:null,ctrl:null};
+const env={t:null,h:null,heat:false,sp:S.get('sp',33)};
+let grid=new Array(64).fill(0),A={seated:false};
+
+async function connectBLE(){
+  closeM();
+  if(!navigator.bluetooth){toast(t('noBle'));return}
+  try{
+    const d=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'SmartCushion'}],optionalServices:[SVC]});
+    d.addEventListener('gattserverdisconnected',onLost);
+    const srv=await d.gatt.connect(),s=await srv.getPrimaryService(SVC);
+    const P=await s.getCharacteristic(CH_P),E=await s.getCharacteristic(CH_E);dev.ctrl=await s.getCharacteristic(CH_C);
+    P.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;for(let i=0;i<64&&i<v.byteLength;i++)grid[i]=v.getUint8(i)});
+    E.addEventListener('characteristicvaluechanged',e=>parseEnv(e.target.value));
+    await P.startNotifications();await E.startNotifications();
+    try{parseEnv(await E.readValue())}catch(e){}
+    Object.assign(dev,{on:true,mode:'ble',name:d.name||'Smart Cushion',bt:d});
+    toast(t('connOk',{x:dev.name}));afterConnect();
+  }catch(e){
+    if(e.name==='NotFoundError'&&/cancel/i.test(e.message))return;
+    if(e.name==='SecurityError'||/permission|policy|allowed/i.test(e.message))toast(t('bleBlocked'));
+    else if(e.name!=='NotFoundError')toast(t('bleFail')+': '+e.message);
+  }
+}
+function parseEnv(v){if(v.byteLength<7)return;env.t=v.getInt16(0,true)/100;env.h=v.getUint16(2,true)/100;env.heat=!!v.getUint8(4);env.sp=v.getInt16(5,true)/10;live()}
+function onLost(){if(dev.mode!=='ble')return;Object.assign(dev,{on:false,mode:null,bt:null,ctrl:null});mon=false;toast(t('lost'));render()}
+function connectDemo(){closeM();Object.assign(dev,{on:true,mode:'demo',name:'SmartCushion-Demo'});env.t=30.5;env.h=48;toast(t('connOk',{x:dev.name}));afterConnect()}
+let pendingStart=false;
+function afterConnect(){if(pendingStart){pendingStart=false;mon=true;go('monitor')}else render()}
+function disconnect(){if(dev.mode==='ble'&&dev.bt?.gatt?.connected){dev.mode=null;dev.bt.gatt.disconnect()}Object.assign(dev,{on:false,mode:null,bt:null,ctrl:null});env.t=env.h=null;env.heat=false;mon=false;grid.fill(0);toast(t('disc'));closeM();render()}
+async function sendCtrl(bytes){if(dev.mode==='ble'&&dev.ctrl){try{await dev.ctrl.writeValue(new Uint8Array(bytes))}catch(e){toast(t('bleFail')+': '+e.message)}}}
+function setHeat(on){if(!dev.on){toast(t('needConn'));return}env.heat=on;sendCtrl([1,on?1:0]);render()}
+function setSp(v){env.sp=clamp(Math.round(v*2)/2,25,40);S.set('sp',env.sp);const x=Math.round(env.sp*10);sendCtrl([2,x&255,(x>>8)&255]);live()}
+
+/* ================= Demo simulator ================= */
+const sim={mode:'good',left:20,lean:0,fwd:0};
+function simStep(){
+  if(--sim.left<=0){const r=Math.random();sim.mode=r<.55?'good':r<.65?'left':r<.75?'right':r<.84?'fwd':r<.92?'back':'away';sim.left=12+Math.random()*30|0}
+  const tg={good:[0,0],left:[.45,0],right:[-.45,0],fwd:[0,-1.7],back:[0,1.4],away:[0,0]}[sim.mode];
+  sim.lean+=(tg[0]-sim.lean)*.3;sim.fwd+=(tg[1]-sim.fwd)*.3;
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+    let v=0;
+    if(sim.mode!=='away'){
+      const y=4.7+sim.fwd;
+      v+=(1+sim.lean)*Math.exp(-((c-1.9)**2+(r-y)**2)/2.6)+(1-sim.lean)*Math.exp(-((c-5.1)**2+(r-y)**2)/2.6);
+      v+=.35*Math.exp(-((c-1.8)**2)/1.4-((r-1.2)**2)/3)+.35*Math.exp(-((c-5.2)**2)/1.4-((r-1.2)**2)/3);
+      v=v*215+Math.random()*12;
+    }else v=Math.random()*4;
+    grid[r*8+c]=clamp(Math.round(v),0,255);
+  }
+  const seated=sim.mode!=='away',amb=seated?31.5:27;
+  const goal=env.heat?Math.max(env.sp,amb):amb;
+  env.t+=(goal-env.t)*(env.heat?.03:.01)+(Math.random()-.5)*.05;
+  env.h=clamp(env.h+(seated?.02:-.05)+(env.heat?-.015:0)+(Math.random()-.5)*.2,30,80);
+}
+
+/* ================= Analysis & tracking ================= */
+function analyze(g){
+  let tot=0,L=0,R=0,F=0,mx=0;
+  for(let i=0;i<64;i++){const v=g[i],r=i>>3,c=i&7;tot+=v;if(c<4)L+=v;else R+=v;if(r<4)F+=v;if(v>mx)mx=v}
+  if(tot<800)return{seated:false};
+  const bal=(L-R)/tot,fr=F/tot;let p='good';
+  if(bal>.15)p='left';else if(bal<-.15)p='right';else if(fr>.55)p='fwd';else if(fr<.12)p='back';
+  return{seated:true,L:L/tot,R:R/tot,bal,fr,mx,p};
+}
+const PK=['good','left','right','fwd','back'],PC={good:'var(--ok)',left:'#3b82f6',right:'#8b5cf6',fwd:'var(--warn)',back:'var(--bad)'};
+function rec(k){return H[k]||(H[k]={s:0,g:0,h:Array.from({length:24},()=>[0,0]),b:{left:0,right:0,fwd:0,back:0}})}
+let mon=false,cont=0,away=0,badRun=0,saveTick=0,peakRun=0;
+function alertU(msg){toast(msg);if(!set.notif)return;try{navigator.vibrate?.(200)}catch(e){}try{if('Notification' in window&&Notification.permission==='granted')new Notification('Smart Cushion',{body:msg})}catch(e){}}
+function tick(){
+  if(dev.on&&dev.mode==='demo')simStep();
+  A=dev.on?analyze(grid):{seated:false};
+  if(mon&&dev.on&&A.seated){
+    const r=rec(dayKey()),h=new Date().getHours();
+    r.s++;r.h[h][0]++;(r.p||(r.p=Array.from({length:24},()=>[0,0,0,0,0])))[h][PK.indexOf(A.p)]++;cont++;away=0;
+    if(A.p==='good'){r.g++;r.h[h][1]++;badRun=0}else{r.b[A.p]++;badRun++}
+    if(badRun===60)alertU(t('alPosture',{x:t('p_'+A.p)}));
+    if(cont%(50*60)===0)alertU(t('alBreak'));
+  }else if(mon){badRun=0;if(++away>60)cont=0}
+  if(++saveTick>=10){saveTick=0;saveH()}
+  live();
+}
+setInterval(tick,1000);
+addEventListener('pagehide',saveH);
+
+/* ================= Formatting ================= */
+const tu=c=>set.unit==='F'?c*9/5+32:c;
+const fT=c=>c==null?'--':tu(c).toFixed(1);
+const uSym=()=>'°'+set.unit;
+const fHMS=s=>pad(s/3600|0)+':'+pad((s%3600)/60|0)+':'+pad(s%60);
+const fHM=s=>s==null?t('hm',{h:'--',m:'--'}):t('hm',{h:s/3600|0,m:(s%3600)/60|0});
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+
+/* ================= UI helpers ================= */
+let cur='login',dOff=0,uMode='w';
+const hdr=(title,back,sub)=>`<header class="hdr">${back?`<button class="ib back" data-go="${back}" aria-label="${t('back')}">${ic(I.back)}</button>`:''}<h1>${title}</h1>${sub?`<p>${sub}</p>`:''}</header>`;
+const big=(label,icon,attr)=>`<button class="big" ${attr}><span class="bi">${ic(icon,18)}</span><span>${label}</span></button>`;
+const field=(id,type,label,icon,ph,val='',ac='')=>`<label class="fl" for="${id}">${label}</label><div class="inp">${ic(icon,18)}<input id="${id}" type="${type}" placeholder="${ph}" value="${esc(val)}" ${ac?`autocomplete="${ac}"`:''}>${type==='password'?`<button type="button" class="eye" data-act="eye" data-for="${id}" aria-label="${t('pw')}">${ic(I.eye,18)}</button>`:''}</div>`;
+function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3800)}
+function modal(html){const m=$('#modal');m.innerHTML=`<div class="mb" data-act="close"></div><div class="md" role="dialog" aria-modal="true">${html}</div>`;m.classList.add('on');m.querySelector('input,button.opt,.pbtn')?.focus()}
+function closeM(){const m=$('#modal');m.classList.remove('on');m.innerHTML=''}
+const dots=g=>g.map(v=>`<i style="background:${v<30?'var(--line)':v<90?'#bcd4fa':v<160?'#6aa1f4':v<215?'#3b82f6':'#1e3a8a'}"></i>`).join('');
+
+/* ================= Screens ================= */
+const V={};
+V.login=()=>`<div class="scr login">
+<div class="logo">${ic(I.chair,56,1.6)}</div>
+<h1 class="brand center">Smart Cushion</h1><p class="tag center">${t('tagLogin')}</p>
+<form id="f-login" novalidate><h2>${t('welcome')}</h2><p class="sub">${t('pleaseLogin')}</p>
+${field('l-em','email',t('email'),I.mail,t('emailPh'),S.get('lastEmail',''),'email')}
+${field('l-pw','password',t('pw'),I.lock,t('pwPh'),'','current-password')}
+<div style="text-align:right;margin-top:-8px"><button type="button" class="link" data-act="forgot">${t('forgot')}</button></div>
+<p class="err" id="l-err"></p>
+<button class="pbtn" type="submit">${t('login')}</button>
+<p class="alt">${t('noAcc')} <button type="button" class="link" data-go="signup">${t('signup')}</button></p></form></div>`;
+
+V.signup=()=>`<div class="scr login" style="padding-top:28px">
+<div class="logo" style="width:72px;height:72px">${ic(I.chair,40,1.6)}</div>
+<h1 class="brand center" style="font-size:22px">${t('createAcc')}</h1><p class="tag center">${t('createSub')}</p>
+<form id="f-signup" novalidate>
+${field('s-nm','text',t('name'),I.user,t('namePh'),'','name')}
+${field('s-em','email',t('email'),I.mail,t('emailPh'),'','email')}
+${field('s-pw','password',t('pw'),I.lock,t('pwPh'),'','new-password')}
+${field('s-pw2','password',t('pw2'),I.lock,t('pw2Ph'),'','new-password')}
+<p class="err" id="s-err"></p>
+<button class="pbtn" type="submit">${t('signup')}</button>
+<p class="alt">${t('haveAcc')} <button type="button" class="link" data-go="login">${t('login')}</button></p></form></div>`;
+
+V.home=()=>`<div class="scr">
+<div class="top"><div><h1 class="brand">Smart Cushion</h1><p class="tag">${t('tagHome')}</p></div><button class="ib" data-go="settings" aria-label="${t('settings')}">${ic(I.gear,26)}</button></div>
+<section class="card stat"><div>
+<p class="cl">${t('cStatus')}</p>
+<p class="st">${ic(I.bt,18)}<span id="h-st">${dev.on?t('connected'):t('notConn')}</span>${dev.mode==='demo'?` <span class="chip">${t('demoTag')}</span>`:''}</p>
+<p class="sub" id="h-desc">${dev.on?esc(dev.name):t('connDesc')}</p>
+${dev.on?`<button class="sbtn ghost" data-act="disconnect">${t('disconnect')}</button>`:`<button class="sbtn" data-act="connect">${t('connect')}</button>`}
+</div><div>${cushionSvg}</div></section>
+<button class="feat" data-go="monitor"><span class="fi">${ic(I.sit,36,1.6)}</span><span><b>${t('fPosture')}</b><span>${t('fPostureD')}</span></span></button>
+<button class="feat" data-go="pressure"><span class="fi">${gridIcon}</span><span><b>${t('fPress')}</b><span>${t('fPressD')}</span></span></button>
+<button class="feat" data-go="heat"><span class="fi">${ic(I.therm,36,1.6)}</span><span><b>${t('fHeat')}</b><span>${t('fHeatD')}</span></span></button>
+<div class="two"><button class="mini" data-go="daily">${ic(I.chart,22)}${t('fDaily')}</button><button class="mini" data-go="usage">${ic(I.bars,22)}${t('fUsage')}</button></div>
+${mon?big(t('stopMon'),I.stop,'data-act="stop"'):big(t('startMon'),I.play,'data-act="start"')}</div>`;
+
+V.monitor=()=>`<div class="scr">${hdr(t('monitoring'),'home')}
+<section class="card"><h2>${t('monStatus')}</h2><p class="ln"><span class="dot" id="m-dot"></span><span id="m-st"></span></p><p class="sub" id="m-sd" style="margin-top:4px"></p></section>
+<section class="card"><h2>${t('postStatus')}</h2><div class="post">
+<svg viewBox="0 0 96 96" aria-hidden="true"><path d="M26 64h40M30 64v22M62 64v22M24 30v34" stroke="var(--line)" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g id="torso"><circle cx="44" cy="22" r="8" fill="var(--pri)"/><path d="M44 32v30" stroke="var(--pri)" stroke-width="9" stroke-linecap="round"/><path d="M44 38l12 12h6" stroke="var(--pri)" stroke-width="5" stroke-linecap="round" fill="none"/></g>
+<path d="M44 62h24v20" stroke="#93b9f5" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+<div><b id="m-pl"></b><p class="sub" id="m-pd"></p></div></div></section>
+<section class="card center"><h2>${t('sitDur')}</h2><div class="dur">${ic(I.clock,52,1.6)}<div><div class="t" id="m-dur">00:00:00</div><p class="sub">${t('sitToday')}</p></div></div></section>
+<section class="card"><h2>${t('pDist')}</h2><button class="mdots" data-go="pressure" aria-label="${t('viewMap')}"><div class="dg" id="m-dots">${dots(grid)}</div><div class="dleg"><i style="background:#1e3a8a"></i><i style="background:#3b82f6"></i><i style="background:#bcd4fa"></i></div></button><p class="sub center">${t('viewMap')}</p></section>
+${mon?big(t('stopMon'),I.stop,'data-act="stop"'):big(t('startMon'),I.play,'data-act="start"')}
+<div class="two"><button class="mini" data-go="heat">${ic(I.therm,22)}${t('fHeat')}</button><button class="mini" data-go="daily">${ic(I.chart,22)}${t('fDaily')}</button></div></div>`;
+
+V.pressure=()=>`<div class="scr">${hdr(t('fPress'),'monitor')}
+<section class="card"><h2>${t('pDist')}</h2><div class="hm"><div class="fig"><canvas id="p-cv"></canvas></div>
+<div class="lg"><div class="gb"></div><div><span>${t('high')}</span><span>${t('low')}</span></div></div></div></section>
+<div class="sides"><section class="card"><h2>${t('left')}</h2><p class="big-n" id="p-l">--</p><p class="sub">${t('pLevel')}</p></section>
+<section class="card"><h2>${t('right')}</h2><p class="big-n" id="p-r">--</p><p class="sub">${t('pLevel')}</p></section></div>
+<section class="card"><h2>${t('pIns')}</h2><p class="ins" id="p-ins">${t('pInsNone')}</p></section>
+${big(t('backMon'),I.back,'data-go="monitor"')}</div>`;
+
+V.heat=()=>`<div class="scr">${hdr(t('fHeat'),'home')}
+<section class="card"><div class="kv"><div><h2>${t('cTemp')}</h2><p class="sub">${t('curTemp')}</p></div><div class="temp"><span id="h-t">--</span> ${uSym()}</div></div>
+<div class="kv" style="margin-top:8px"><p class="sub">${t('hum')}</p><b id="h-h" style="font-weight:500">-- %</b></div><p class="sub" id="h-hw" style="color:var(--warn)"></p></section>
+<section class="card"><h2>${t('heatSt')}</h2><p class="ln"><span class="dot" id="h-dot"></span><span id="h-st2"></span></p><p class="sub" id="h-sd" style="margin-top:4px"></p></section>
+<section class="card center"><h2>${t('tSet')}</h2><div class="setr"><button class="rb" data-act="sp-" aria-label="-0.5">${ic(I.minus,20)}</button><div class="temp"><span id="h-sp">${fT(env.sp)}</span> ${uSym()}</div><button class="rb" data-act="sp+" aria-label="+0.5">${ic(I.plus,20)}</button></div><p class="sub" style="margin-top:10px">${t('heatSafe')}</p></section>
+${env.heat&&dev.on?big(t('turnOff'),I.stop,'data-act="heatoff"'):big(t('turnOn'),I.therm,'data-act="heaton"')}
+<button class="link center" data-go="monitor">${t('backMon')}</button></div>`;
+
+V.daily=()=>{
+  const d=new Date();d.setDate(d.getDate()-dOff);const k=dayKey(d),r=H[k];
+  const lbl=dOff===0?t('today'):d.toLocaleDateString(t('loc'),{weekday:'short',day:'numeric',month:'short'});
+  return `<div class="scr">${hdr(t('fDaily'),'home',t('dailySub'))}
+<div class="dnav"><button class="ib" data-act="dprev" aria-label="${t('back')}">${ic(I.back)}</button><b>${esc(lbl)}</b><button class="ib" data-act="dnext" ${dOff===0?'disabled style="opacity:.3"':''} aria-label="next">${ic(I.next)}</button></div>
+<div class="stats"><section class="card">${ic(I.clock,26)}<p class="sub">${t('sitDur')}</p><b class="big-n" style="font-size:20px">${r?fHM(r.s):fHM()}</b></section>
+<section class="card">${ic(I.sit,26)}<p class="sub">${t('goodPost')}</p><b class="big-n" style="font-size:20px">${r?fHM(r.g):fHM()}</b>${r&&r.s?`<span class="sub">${pct(r.g,r.s)}%</span>`:''}</section></div>
+<section class="card"><h2>${t('postSum')}</h2><div class="fig" style="height:170px"><svg id="d-ch"></svg></div>
+<div class="leg"><span><i style="background:#bcd4fa"></i>${t('lg1')}</span><span><i style="background:var(--pri)"></i>${t('lg2')}</span></div></section>
+${postCard(r)}
+<section class="card"><h2>${t('dIns')}</h2><div class="ins">${dailyIns(r)}</div></section>
+${big(t('backHome'),I.home,'data-go="home"')}</div>`};
+function pSecs(r){return r?{good:r.g,left:r.b.left,right:r.b.right,fwd:r.b.fwd,back:r.b.back}:null}
+function postCard(r){
+  const v=pSecs(r),tot=r?r.s:0;
+  const rows=PK.map(k=>{const x=v?v[k]:0,p=pct(x,tot);return `<div class="pr"><i style="background:${PC[k]}"></i><span>${t('p_'+k)}</span><b>${tot?fHM(x)+' · '+p+'%':'--'}</b><div class="pt"><i style="width:${p}%;background:${PC[k]}"></i></div></div>`}).join('');
+  let tl='';
+  if(r&&r.p&&r.p.some(a=>a.some(Boolean))){
+    const cells=r.p.map((a,h)=>{const m=Math.max(...a);if(!m)return `<i title="${pad(h)}:00"></i>`;const k=PK[a.indexOf(m)];return `<i style="background:${PC[k]}" title="${pad(h)}:00 · ${esc(t('p_'+k))}"></i>`}).join('');
+    tl=`<h2 style="margin-top:16px">${t('postTl')}</h2><div class="tl">${cells}</div><div class="tlx"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span></div>`;
+  }
+  return `<section class="card"><h2>${t('postBreak')}</h2>${tot?'':`<p class="sub">${t('noPost')}</p>`}<div class="pb">${rows}</div>${tl}</section>`;
+}
+function dailyIns(r){
+  if(!r||r.s<60)return `<p class="sub">${t('dInsNone')}</p>`;
+  const p=pct(r.g,r.s),out=[p>=75?t('di_great',{p}):p>=50?t('di_ok',{p}):t('di_low',{p})];
+  const w=Object.entries(r.b).sort((a,b)=>b[1]-a[1])[0];if(w&&w[1]>60)out.push(t('di_most',{x:t('p_'+w[0])}));
+  if(r.s>8*3600)out.push(t('di_long'));
+  return out.map(x=>`<span>${esc(x)}</span>`).join('');
+}
+function drawDaily(){
+  const s=$('#d-ch');if(!s)return;const d=new Date();d.setDate(d.getDate()-dOff);const r=H[dayKey(d)];
+  const W=s.clientWidth,Ht=s.clientHeight,pl=26,pb=20,pt=6,iw=W-pl-6,ih=Ht-pb-pt;
+  const x=i=>pl+i/23*iw,y=v=>pt+ih-v/3600*ih;
+  let g='';for(const v of [0,1800,3600]){g+=`<line x1="${pl}" x2="${W-6}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="var(--sub)">${v/60}</text>`}
+  for(const h of [0,6,12,18,23])g+=`<text x="${x(h)}" y="${Ht-4}" font-size="11" text-anchor="${h===0?'start':h===23?'end':'middle'}" fill="var(--sub)">${pad(h)}:00</text>`;
+  if(r){
+    const sp=r.h.map((v,i)=>`${x(i)},${y(v[0])}`).join(' '),gp=r.h.map((v,i)=>`${x(i)},${y(v[1])}`).join(' ');
+    g+=`<polygon points="${x(0)},${y(0)} ${sp} ${x(23)},${y(0)}" fill="#bcd4fa" opacity=".7"/><polyline points="${gp}" fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  s.innerHTML=g;
+}
+
+V.usage=()=>{
+  const now=new Date(),days=[];
+  if(uMode==='w'){const m=new Date(now);m.setDate(now.getDate()-((now.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(m);d.setDate(m.getDate()+i);days.push(d)}}
+  else{const n=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();for(let i=1;i<=n;i++)days.push(new Date(now.getFullYear(),now.getMonth(),i))}
+  const rs=days.map(d=>H[dayKey(d)]),tot=rs.reduce((a,r)=>a+(r?r.s:0),0),gd=rs.reduce((a,r)=>a+(r?r.g:0),0),mx=Math.max(3600,...rs.map(r=>r?r.s:0));
+  const rng=uMode==='w'?days[0].toLocaleDateString(t('loc'),{day:'numeric',month:'short'})+' – '+days[6].toLocaleDateString(t('loc'),{day:'numeric',month:'short',year:'numeric'}):now.toLocaleDateString(t('loc'),{month:'long',year:'numeric'});
+  const bars=days.map((d,i)=>{const r=rs[i],h=r?r.s/mx*100:0;const lab=uMode==='w'?t('days')[d.getDay()]:(d.getDate()===1||d.getDate()%5===0?d.getDate():'');return `<div class="bc" title="${esc(d.toLocaleDateString(t('loc')))}: ${esc(fHM(r?r.s:0))}"><i class="${h?'':'z'}" style="height:${Math.max(h,1.5)}%"></i><span>${lab}</span></div>`}).join('');
+  const act=rs.filter(r=>r&&r.s>0);let ins=`<p class="sub">${t('uInsNone')}</p>`;
+  if(act.length){const bi=rs.reduce((b,r,i)=>(r&&r.s>(rs[b]?.s||0))?i:b,0);
+    ins=[t('u_avg',{x:fHM(Math.round(tot/act.length))}),t('u_best',{x:days[bi].toLocaleDateString(t('loc'),{weekday:'long',day:'numeric',month:'short'})+' · '+fHM(rs[bi].s)}),t('u_good',{x:pct(gd,tot)}),...(()=>{const b={left:0,right:0,fwd:0,back:0};rs.forEach(r=>{if(r)for(const k in b)b[k]+=r.b[k]||0});const w=Object.entries(b).sort((a,c)=>c[1]-a[1])[0];return w[1]>60?[t('u_worst',{x:t('p_'+w[0])})]:[]})()].map(x=>`<span>${esc(x)}</span>`).join('')}
+  return `<div class="scr">${hdr(t('fUsage'),'home',t('usageSub'))}
+<section class="card"><div class="tabs"><button class="${uMode==='w'?'on':''}" data-act="uw">${t('weekly')}</button><button class="${uMode==='m'?'on':''}" data-act="um">${t('monthly')}</button></div><p class="sub center" style="margin-top:10px">${esc(rng)}</p></section>
+<div class="stats"><section class="card"><p class="sub">${t('totSit')}</p><b class="big-n center">${act.length?(tot/3600).toFixed(1):'--'} ${t('hShort')}</b></section>
+<section class="card"><p class="sub">${t('goodPost')}</p><b class="big-n center">${act.length?(gd/3600).toFixed(1):'--'} ${t('hShort')}</b>${act.length?`<span class="sub center">${pct(gd,tot)}%</span>`:''}</section></div>
+<section class="card"><h2>${t('sitAct')}</h2><div class="bars ${uMode==='m'?'m':''}">${bars}</div></section>
+${shareCard(rs,tot)}
+<section class="card"><h2>${t('uIns')}</h2><div class="ins">${ins}</div></section>
+${big(t('backHome'),I.home,'data-go="home"')}</div>`};
+
+function shareCard(rs,tot){
+  const sum={good:0,left:0,right:0,fwd:0,back:0};rs.forEach(r=>{if(!r)return;sum.good+=r.g;for(const k of ['left','right','fwd','back'])sum[k]+=r.b[k]||0});
+  if(!tot)return `<section class="card"><h2>${t('postShare')}</h2><div class="sb"></div><p class="sub">${t('noPost')}</p></section>`;
+  const bar=PK.map(k=>`<i style="width:${sum[k]/tot*100}%;background:${PC[k]}" title="${esc(t('p_'+k))}"></i>`).join('');
+  const leg=PK.map(k=>`<span><i style="background:${PC[k]};height:10px;width:10px;border-radius:50%"></i>${t('p_'+k)} ${pct(sum[k],tot)}%</span>`).join('');
+  return `<section class="card"><h2>${t('postShare')}</h2><div class="sb">${bar}</div><div class="leg">${leg}</div></section>`;
+}
+V.settings=()=>{const u=users[user]||{};return `<div class="scr">${hdr(t('settings'),'home')}
+<section class="grp"><h2>${t('myAcc')}</h2><div class="acc"><div class="av">${esc((u.name||'?').trim().charAt(0).toUpperCase())}</div><div><b>${esc(u.name)}</b><small>${esc(user)}</small></div></div>
+<div style="padding:0 14px 12px"><button class="pbtn ghost" style="min-height:42px" data-act="editprof">${t('editProf')}</button></div></section>
+<section class="grp"><h2>${t('prefs')}</h2>
+<div class="row">${ic(I.bell,22)}<div class="rt"><b>${t('notif')}</b><small>${t('notifD')}</small></div><button class="tg" data-act="notif" aria-pressed="${set.notif}" aria-label="${t('notif')}"></button></div>
+<div class="row">${ic(I.therm,22)}<div class="rt"><b>${t('unit')}</b><small>${t('unitD')}</small></div><div class="seg"><button class="${set.unit==='C'?'on':''}" data-act="unitC">°C</button><button class="${set.unit==='F'?'on':''}" data-act="unitF">°F</button></div></div>
+<button class="row" data-act="lang">${ic(I.globe,22)}<div class="rt"><b>${t('lang')}</b><small>${t('langD')}</small></div><small>${set.lang==='th'?'ไทย':'English'}</small><span class="chev">${ic(I.next,18)}</span></button></section>
+<section class="grp"><h2>${t('devSec')}</h2>
+<button class="row" data-act="devinfo">${ic(I.doc,22)}<div class="rt"><b>${t('connCush')}</b><small>${dev.on?esc(dev.name):t('connCushD')}</small></div><span class="chev">${ic(I.next,18)}</span></button>
+<button class="row" data-act="chpw">${ic(I.lock,22)}<div class="rt"><b>${t('chPw')}</b><small>${t('chPwD')}</small></div><span class="chev">${ic(I.next,18)}</span></button>
+<button class="row" data-act="logout">${ic(I.out,22)}<div class="rt"><b>${t('logout')}</b><small>${t('logoutD')}</small></div><span class="chev">${ic(I.next,18)}</span></button></section>
+<section class="grp"><h2>${t('dataH')}</h2>
+<button class="row" data-act="export">${ic(I.data,22)}<div class="rt"><b>${t('export')}</b><small>${t('exportD')}</small></div><span class="chev">${ic(I.next,18)}</span></button>
+<button class="row" data-act="sample">${ic(I.spark,22)}<div class="rt"><b>${t('sample')}</b><small>${t('sampleD')}</small></div><span class="chev">${ic(I.next,18)}</span></button>
+<button class="row" data-act="clear">${ic(I.trash,22)}<div class="rt"><b>${t('clear')}</b><small>${t('clearD')}</small></div><span class="chev">${ic(I.next,18)}</span></button></section>
+<p class="foot">Smart Cushion<br>${t('tagLogin')}</p></div>`};
+
+/* ================= Render & live update ================= */
+const needAuth=new Set(['home','monitor','pressure','heat','daily','usage','settings']);
+function go(s){if(needAuth.has(s)&&!user)s='login';cur=s;render();scrollTo(0,0)}
+function render(){document.documentElement.lang=set.lang;$('#app').innerHTML=V[cur]();post();live()}
+let ro=null;
+function post(){
+  if(ro){ro.disconnect();ro=null}
+  if(cur==='daily'){ro=new ResizeObserver(drawDaily);ro.observe($('#d-ch'))}
+  if(cur==='pressure'){ro=new ResizeObserver(drawHeat);ro.observe($('#p-cv'))}
+}
+const setTx=(id,v)=>{const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v};
+function live(){
+  if(cur==='monitor'){
+    const st=!dev.on?['bad','sNoDev','sNoDevD']:mon?['ok','sActive','sActiveD']:['warn','sReady','sReadyD'];
+    const dt=$('#m-dot');if(dt)dt.className='dot '+st[0];setTx('m-st',t(st[1]));setTx('m-sd',t(st[2]));
+    const p=!dev.on?'na':A.seated?A.p:'none';setTx('m-pl',t('p_'+p));setTx('m-pd',t('d_'+p));
+    const pl=$('#m-pl');if(pl)pl.style.color=p==='good'?'var(--ok)':(p==='na'||p==='none')?'':'var(--warn)';
+    const ts=$('#torso');if(ts)ts.style.transform=`rotate(${p==='fwd'?16:p==='back'?-14:0}deg)`;
+    setTx('m-dur',fHMS(H[dayKey()]?.s||0));
+    const dg=$('#m-dots');if(dg)dg.innerHTML=dots(grid);
+  }else if(cur==='pressure'){
+    drawHeat();
+    if(dev.on&&A.seated){setTx('p-l',Math.round(A.L*100)+'%');setTx('p-r',Math.round(A.R*100)+'%');
+      const d=Math.round(Math.abs(A.L-A.R)*100),m=[];
+      m.push(A.bal>.1?t('i_left',{x:d}):A.bal<-.1?t('i_right',{x:d}):t('i_bal'));
+      if(A.fr>.55)m.push(t('i_fwd'));else if(A.fr<.12)m.push(t('i_back'));
+      if(A.mx>235)m.push(t('i_peak'));
+      setTx('p-ins',m.join(' '));
+    }else{setTx('p-l','--');setTx('p-r','--');setTx('p-ins',dev.on?t('i_none'):t('pInsNone'))}
+  }else if(cur==='heat'){
+    setTx('h-t',fT(env.t));setTx('h-h',env.h==null?'-- %':env.h.toFixed(0)+' %');setTx('h-sp',fT(env.sp));
+    setTx('h-hw',env.h!=null&&env.h>65?t('humHi'):'');
+    const on=dev.on&&env.heat,d=$('#h-dot');if(d)d.className='dot '+(on?'ok':'bad');
+    setTx('h-st2',on?t('heatOn'):t('heatOff'));
+    setTx('h-sd',!dev.on?t('heatConn'):on?t('heatTo',{x:fT(env.sp)+' '+uSym()}):t('heatIdle'));
+  }else if(cur==='home'){
+    if(dev.on)setTx('h-desc',dev.name+(env.t!=null?` · ${fT(env.t)}${uSym()} · ${env.h==null?'--':env.h.toFixed(0)}%`:''));
+  }
+}
+const jet=v=>{const f=x=>clamp(1.5-Math.abs(x),0,1);return[f(4*v-3)*255,f(4*v-2)*255,f(4*v-1)*255]};
+const off=document.createElement('canvas');off.width=off.height=64;
+function drawHeat(){
+  const c=$('#p-cv');if(!c)return;const W=c.clientWidth,Hh=c.clientHeight;if(!W)return;
+  const dpr=devicePixelRatio||1;if(c.width!==Math.round(W*dpr)){c.width=Math.round(W*dpr);c.height=Math.round(Hh*dpr)}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);
+  const sz=Math.min(W,Hh)-8,ox=(W-sz)/2,oy=(Hh-sz)/2;
+  x.save();x.beginPath();x.roundRect?x.roundRect(ox,oy,sz,sz,sz*.18):x.rect(ox,oy,sz,sz);x.fillStyle='rgba(147,185,245,.18)';x.fill();x.strokeStyle='rgba(59,130,246,.35)';x.lineWidth=1.5;x.stroke();x.clip();
+  if(dev.on){
+    const o=off.getContext('2d'),im=o.createImageData(64,64);
+    for(let py=0;py<64;py++)for(let px=0;px<64;px++){
+      const gx=px/63*7,gy=py/63*7,x0=Math.floor(gx),y0=Math.floor(gy),x1=Math.min(7,x0+1),y1=Math.min(7,y0+1),fx=gx-x0,fy=gy-y0;
+      const v=(grid[y0*8+x0]*(1-fx)+grid[y0*8+x1]*fx)*(1-fy)+(grid[y1*8+x0]*(1-fx)+grid[y1*8+x1]*fx)*fy,n=v/255;
+      const [r,g,b]=jet(n),i=(py*64+px)*4;im.data[i]=r;im.data[i+1]=g;im.data[i+2]=b;im.data[i+3]=n<.05?0:clamp(n*3,0,1)*235;
+    }
+    o.putImageData(im,0,0);x.imageSmoothingEnabled=true;x.drawImage(off,ox,oy,sz,sz);
+  }
+  x.restore();
+  x.fillStyle=getComputedStyle(c).color;x.font='12px Prompt,sans-serif';x.textAlign='center';x.globalAlpha=.7;
+  x.fillText(set.lang==='th'?'ด้านหน้า':'Front',W/2,oy+16);x.globalAlpha=1;
+}
+
+/* ================= Events ================= */
+const A_={
+  eye:b=>{const i=document.getElementById(b.dataset.for);if(i)i.type=i.type==='password'?'text':'password'},
+  close:closeM,
+  connect:()=>modal(`<h3>${t('cTitle')}</h3><p class="sub">${t('cDesc')}</p>
+<button class="opt" data-act="ble">${ic(I.bt,28)}<span><b>${t('cBle')}</b><small>${t('cBleD')}</small></span></button>
+<button class="opt" data-act="demo">${ic(I.spark,28)}<span><b>${t('cDemo')}</b><small>${t('cDemoD')}</small></span></button>
+<button class="link" data-act="close">${t('cancel')}</button>`),
+  ble:connectBLE,demo:connectDemo,disconnect,
+  start:()=>{if(!dev.on){pendingStart=true;A_.connect();return}mon=true;cont=0;badRun=0;if(cur!=='monitor')go('monitor');else render()},
+  stop:()=>{mon=false;saveH();render()},
+  heaton:()=>setHeat(true),heatoff:()=>setHeat(false),
+  'sp+':()=>setSp(env.sp+.5),'sp-':()=>setSp(env.sp-.5),
+  dprev:()=>{dOff=Math.min(dOff+1,365);render()},dnext:()=>{dOff=Math.max(dOff-1,0);render()},
+  uw:()=>{uMode='w';render()},um:()=>{uMode='m';render()},
+  notif:async()=>{set.notif=!set.notif;saveSet();if(set.notif){try{if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}}render()},
+  unitC:()=>{set.unit='C';saveSet();render()},unitF:()=>{set.unit='F';saveSet();render()},
+  lang:()=>{set.lang=set.lang==='th'?'en':'th';saveSet();render()},
+  editprof:()=>modal(`<h3>${t('editProf')}</h3><form id="f-prof" novalidate>${field('e-nm','text',t('name'),I.user,t('namePh'),users[user]?.name||'','name')}<p class="err" id="e-err"></p><button class="pbtn" type="submit">${t('save')}</button><button type="button" class="link" data-act="close">${t('cancel')}</button></form>`),
+  chpw:()=>modal(`<h3>${t('chPw')}</h3><form id="f-pw" novalidate>${field('c-cur','password',t('curPw'),I.lock,t('pwPh'),'','current-password')}${field('c-new','password',t('newPw'),I.lock,t('pwPh'),'','new-password')}${field('c-new2','password',t('pw2'),I.lock,t('pw2Ph'),'','new-password')}<p class="err" id="c-err"></p><button class="pbtn" type="submit">${t('save')}</button><button type="button" class="link" data-act="close">${t('cancel')}</button></form>`),
+  devinfo:()=>modal(`<h3>${t('connCush')}</h3>${dev.on?`<dl class="kvl"><dt>${t('devName')}</dt><dd>${esc(dev.name)}</dd><dt>${t('devMode')}</dt><dd>${dev.mode==='ble'?'Bluetooth LE':t('demoTag')}</dd><dt>${t('battery')}</dt><dd>${fT(env.t)} ${uSym()} · ${env.h==null?'--':env.h.toFixed(0)}%</dd></dl><button class="pbtn ghost" data-act="disconnect">${t('disconnect')}</button>`:`<p class="sub">${t('none')}</p><button class="pbtn" data-act="connect">${t('connect')}</button>`}<button class="link" data-act="close">${t('close')}</button>`),
+  logout:()=>{saveH();mon=false;user=null;H={};S.del('session');go('login')},
+  forgot:()=>{const em=($('#l-em')?.value||'').trim().toLowerCase();modal(`<h3>${t('forgotT')}</h3><p class="sub">${t('forgotD')}</p>${field('fg-em','email',t('email'),I.mail,t('emailPh'),em,'email')}<p class="err" id="fg-err"></p><button class="pbtn danger" data-act="delacc">${t('delAcc')}</button><button class="link" data-act="close">${t('cancel')}</button>`)},
+  delacc:()=>{const em=$('#fg-em').value.trim().toLowerCase();if(!users[em]){$('#fg-err').textContent=t('noAccE');return}delete users[em];S.set('users',users);S.del('hist_'+em);closeM();toast(t('accDel'))},
+  export:async()=>{saveH();const json=JSON.stringify({user,exported:new Date().toISOString(),history:H},null,1);
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download='smart-cushion-'+dayKey()+'.json';document.body.appendChild(a);a.click();a.remove();toast(t('exported'))}catch(e){}
+    try{await navigator.clipboard.writeText(json);toast(t('copied'))}catch(e){}},
+  sample:()=>{for(let i=1;i<=30;i++){const d=new Date();d.setDate(d.getDate()-i);const k=dayKey(d),r={s:0,g:0,h:Array.from({length:24},()=>[0,0]),b:{left:0,right:0,fwd:0,back:0}};
+    if(d.getDay()%6===0&&Math.random()<.5)continue;const q=.5+Math.random()*.4;
+    for(let h=8;h<=20;h++){if(h===12||Math.random()<.2)continue;const s=Math.round((25+Math.random()*30)*60),g=Math.round(s*clamp(q+(Math.random()-.5)*.3,.1,1));r.h[h]=[s,g];r.s+=s;r.g+=g}
+    const bad=r.s-r.g;r.b={left:Math.round(bad*.3),right:Math.round(bad*.15),fwd:Math.round(bad*.4),back:Math.round(bad*.15)};H[k]=r}
+    saveH();toast(t('sampleOk'))},
+  clear:()=>modal(`<h3>${t('clear')}</h3><p class="sub">${t('clearQ')}</p><button class="pbtn danger" data-act="doclear">${t('confirm')}</button><button class="link" data-act="close">${t('cancel')}</button>`),
+  doclear:()=>{H={};saveH();closeM();toast(t('cleared'))}
+};
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-go]');if(g){closeM();go(g.dataset.go);return}
+  const a=e.target.closest('[data-act]');if(a&&A_[a.dataset.act]){e.preventDefault();A_[a.dataset.act](a)}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target;const v=id=>(document.getElementById(id)?.value||'');
+  if(f.id==='f-login'){const em=v('l-em').trim().toLowerCase(),pw=v('l-pw'),err=$('#l-err');
+    if(!validEmail(em)){err.textContent=t('eEmail');return}
+    const u=users[em];if(!u||await hashPw(pw,u.salt)!==u.hash){err.textContent=t('eCred');return}
+    S.set('lastEmail',em);startSession(em)}
+  else if(f.id==='f-signup'){const nm=v('s-nm').trim(),em=v('s-em').trim().toLowerCase(),pw=v('s-pw'),err=$('#s-err');
+    if(!nm){err.textContent=t('eName');return}if(!validEmail(em)){err.textContent=t('eEmail');return}
+    if(pw.length<6){err.textContent=t('ePw');return}if(pw!==v('s-pw2')){err.textContent=t('eMatch');return}
+    if(users[em]){err.textContent=t('eExists');return}
+    const salt=newSalt();users[em]={name:nm,salt,hash:await hashPw(pw,salt),created:Date.now()};S.set('users',users);S.set('lastEmail',em);startSession(em)}
+  else if(f.id==='f-prof'){const nm=v('e-nm').trim();if(!nm){$('#e-err').textContent=t('eName');return}users[user].name=nm;S.set('users',users);closeM();toast(t('saved'));render()}
+  else if(f.id==='f-pw'){const u=users[user],err=$('#c-err');
+    if(await hashPw(v('c-cur'),u.salt)!==u.hash){err.textContent=t('ePwCur');return}
+    if(v('c-new').length<6){err.textContent=t('ePw');return}if(v('c-new')!==v('c-new2')){err.textContent=t('eMatch');return}
+    u.salt=newSalt();u.hash=await hashPw(v('c-new'),u.salt);S.set('users',users);closeM();toast(t('pwChanged'))}
+});
+
+/* ================= Boot ================= */
+const sess=S.get('session',null);
+if(sess&&users[sess])startSession(sess);else go('login');
+}
+</script>
+</body>
+</html>
